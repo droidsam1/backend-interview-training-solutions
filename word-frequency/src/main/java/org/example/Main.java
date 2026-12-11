@@ -10,6 +10,14 @@ package org.example;
     expected output -> hello: 2
                        world: 1
                        java: 1
+
+
+    ----- day 2 ---
+    Requirements
+    - Word counting must be case-insensitive.
+    - Words are initially separated by whitespace.
+    - Empty input must produce an empty result.
+    - Multiple consecutive spaces must be handled correctly.
  */
 
 public class Main {

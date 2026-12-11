@@ -15,19 +15,45 @@ public class WorldFrequencyCounter {
         this.separator = separator;
     }
 
-    public Map<String, Integer> counts(String input) {
+    public WordCount counts(String input) {
         if (input == null || input.isBlank()) {
-            return new HashMap<>();
+            return new WordCount();
         }
         var words = input.split(separator);
         var counters = new HashMap<String, Integer>();
 
         for (String word : words) {
-            var sanitizedWord = word.toLowerCase().strip().replaceAll("([,.?!¿<>+~-])", "");
+            var sanitizedWord = sanitize(word);
             var wordCount = counters.getOrDefault(sanitizedWord, 0) + 1;
             counters.put(sanitizedWord, wordCount);
         }
 
-        return counters;
+        return new WordCount(counters);
     }
+
+    private String sanitize(String input) {
+        return input.toLowerCase().strip().replaceAll("([,.?!¿<>+~-])", "");
+    }
+
+    public class WordCount {
+
+        private final Map<String, Integer> wordCount;
+
+        public WordCount(Map<String, Integer> wordCount) {
+            this.wordCount = new HashMap<>(wordCount);
+        }
+
+        public WordCount() {
+            this.wordCount = new HashMap<>();
+        }
+
+        public int get(String searchedWord) {
+            return this.wordCount.get(sanitize(searchedWord));
+        }
+
+        public boolean isEmpty() {
+            return this.wordCount.isEmpty();
+        }
+    }
+
 }

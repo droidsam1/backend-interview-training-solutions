@@ -39,9 +39,26 @@ class WorldFrequencyCounterTest {
     @Test
     void shouldReturnCounterForMultipleWordsMultipleTimesWithSeparators() {
         var counters = counter.counts("hello world, hello java. Hello Java");
+
         assertEquals(3, counters.get("hello"));
         assertEquals(1, counters.get("world"));
         assertEquals(2, counters.get("java"));
+    }
+
+    @Test
+    void shouldCountCaseInsensitiveWords(){
+        var sentence = "hello Hello HEllo HELLo HELLO hELLO heLlO hELlO";
+
+        var counters = counter.counts(sentence);
+        assertEquals(8, counters.get("hello"));
+    }
+
+    @Test
+    void shouldCountCaseInsensitiveInput(){
+        var sentence = "hello Hello HEllo HELLo HELLO hELLO heLlO hELlO";
+
+        var counters = counter.counts(sentence);
+        assertEquals(8, counters.get("HEllO"));
     }
 
 }
