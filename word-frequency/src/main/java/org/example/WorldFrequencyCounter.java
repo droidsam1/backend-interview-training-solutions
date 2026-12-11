@@ -65,17 +65,18 @@ public class WorldFrequencyCounter {
 
     public static class MostFrequent {
         private final Map<String, Integer> wordCount;
-        private final int numberOfMostFrequentWordsInOutput;
 
         public MostFrequent(Map<String, Integer> wordCount, int numberOfMostFrequentWordsInOutput) {
-            this.numberOfMostFrequentWordsInOutput = numberOfMostFrequentWordsInOutput;
-            // I have to check StackOverflow to review how to convert a stream of entrysets back to a map
-            // I have copied this expression: (Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new)
+            if (numberOfMostFrequentWordsInOutput < 0) {
+                this.wordCount = new HashMap<>();
+            } else {
+                // I have to check StackOverflow to review how to convert a stream of entrysets back to a map
+                // I have copied this expression: (Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new)
 
-            //Time complexity discussion:
-            // I think this method is O(N) because we are sorting a map in reverse order, then mapign each entry back to a linked hash map that preserves insert order. Stream sort implementation may be more efficient 0(log N) but mappign back I think is 0(N)
-            this.wordCount = wordCount.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(numberOfMostFrequentWordsInOutput).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new));
-
+                //Time complexity discussion:
+                // I think this method is O(N) because we are sorting a map in reverse order, then mapign each entry back to a linked hash map that preserves insert order. Stream sort implementation may be more efficient 0(log N) but mappign back I think is 0(N)
+                this.wordCount = wordCount.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(numberOfMostFrequentWordsInOutput).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new));
+            }
         }
 
         @Override
