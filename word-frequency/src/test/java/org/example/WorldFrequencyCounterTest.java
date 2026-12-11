@@ -61,4 +61,12 @@ class WorldFrequencyCounterTest {
         assertEquals(8, counters.get("HEllO"));
     }
 
+    @Test
+    void shouldHandleMultipleConsecutiveSpaces(){
+        var sentence = "ai ai          ai             ai";
+
+        var counters = counter.counts(sentence);
+        assertEquals(4, counters.get("ai"));
+    }
+
 }
