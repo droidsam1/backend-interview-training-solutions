@@ -69,4 +69,12 @@ class WorldFrequencyCounterTest {
         assertEquals(4, counters.get("ai"));
     }
 
+    @Test
+    void shouldHandlePuntuation(){
+        var sentence = "ai. ai, ai; ai          ai... ai";
+
+        var counters = counter.counts(sentence);
+        assertEquals(6, counters.get("ai"));
+    }
+
 }

@@ -18,11 +18,18 @@ package org.example;
     - Words are initially separated by whitespace.
     - Empty input must produce an empty result.
     - Multiple consecutive spaces must be handled correctly.
+
+
+    --- day 2 part 2 ----
+    Follow-up requirements
+    - Handle punctuation.
+    - Support tabs and line breaks.
+    - Define the expected behavior for null input.
+    - Return the N most frequent words.
+    - Discuss time and space complexity.
  */
 
 public class Main {
     public static void main(String[] args) {
-
-
     }
 }

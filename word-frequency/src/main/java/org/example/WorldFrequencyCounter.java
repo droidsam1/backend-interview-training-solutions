@@ -32,7 +32,7 @@ public class WorldFrequencyCounter {
     }
 
     private String sanitize(String input) {
-        return input.toLowerCase().strip().replaceAll("([,.?!¿<>+~-])", "");
+        return input.toLowerCase().strip().replaceAll("[^a-zA-Z]", "");
     }
 
     public class WordCount {
@@ -48,7 +48,7 @@ public class WorldFrequencyCounter {
         }
 
         public int get(String searchedWord) {
-            return this.wordCount.get(sanitize(searchedWord));
+            return this.wordCount.getOrDefault(sanitize(searchedWord),0);
         }
 
         public boolean isEmpty() {
