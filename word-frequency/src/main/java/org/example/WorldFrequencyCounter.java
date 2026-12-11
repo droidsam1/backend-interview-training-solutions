@@ -1,7 +1,10 @@
 package org.example;
 
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class WorldFrequencyCounter {
 
@@ -48,11 +51,31 @@ public class WorldFrequencyCounter {
         }
 
         public int get(String searchedWord) {
-            return this.wordCount.getOrDefault(sanitize(searchedWord),0);
+            return this.wordCount.getOrDefault(sanitize(searchedWord), 0);
         }
 
         public boolean isEmpty() {
             return this.wordCount.isEmpty();
+        }
+
+        public NmostFrequent mostFrequentWords(int numberOfMostFrequentWordsInOutput) {
+            return new NmostFrequent(wordCount);
+        }
+    }
+
+    public class NmostFrequent {
+        private final Map<String, Integer> wordCount;
+
+        public NmostFrequent(Map<String, Integer> wordCount) {
+            // I have to check stackoverflow to review how to convert a stream of entrysets back to a map
+            // I have copied this expression: (Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new)
+            this.wordCount = wordCount.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new));
+
+        }
+
+        @Override
+        public String toString() {
+            return this.wordCount.toString();
         }
     }
 

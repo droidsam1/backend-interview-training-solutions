@@ -46,7 +46,7 @@ class WorldFrequencyCounterTest {
     }
 
     @Test
-    void shouldCountCaseInsensitiveWords(){
+    void shouldCountCaseInsensitiveWords() {
         var sentence = "hello Hello HEllo HELLo HELLO hELLO heLlO hELlO";
 
         var counters = counter.counts(sentence);
@@ -54,7 +54,7 @@ class WorldFrequencyCounterTest {
     }
 
     @Test
-    void shouldCountCaseInsensitiveInput(){
+    void shouldCountCaseInsensitiveInput() {
         var sentence = "hello Hello HEllo HELLo HELLO hELLO heLlO hELlO";
 
         var counters = counter.counts(sentence);
@@ -62,7 +62,7 @@ class WorldFrequencyCounterTest {
     }
 
     @Test
-    void shouldHandleMultipleConsecutiveSpaces(){
+    void shouldHandleMultipleConsecutiveSpaces() {
         var sentence = "ai ai          ai             ai";
 
         var counters = counter.counts(sentence);
@@ -70,7 +70,7 @@ class WorldFrequencyCounterTest {
     }
 
     @Test
-    void shouldHandlePuntuation(){
+    void shouldHandlePunctuation() {
         var sentence = "ai. ai, ai; ai          ai... ai";
 
         var counters = counter.counts(sentence);
@@ -78,9 +78,9 @@ class WorldFrequencyCounterTest {
     }
 
     @Test
-    void shouldHandleTabsAndLineBreaks(){
+    void shouldHandleTabsAndLineBreaks() {
         var sentence = """
-                ai  ai  ai 
+                ai  ai  ai
                  ai 
                  ai 
                  ai
@@ -88,6 +88,16 @@ class WorldFrequencyCounterTest {
 
         var counters = counter.counts(sentence);
         assertEquals(6, counters.get("ai"));
+    }
+
+    @Test
+    // output format and type not specified in the requirements
+    void shouldReturnMostFrequentWords() {
+        var counters = counter.counts("hello world, hello java. Hello Java");
+        var numberOfMostFrequentWordsInOutput = 3;
+
+        assertEquals("{hello=3, java=2, world=1}", counters.mostFrequentWords(numberOfMostFrequentWordsInOutput).toString());
+
     }
 
 }
