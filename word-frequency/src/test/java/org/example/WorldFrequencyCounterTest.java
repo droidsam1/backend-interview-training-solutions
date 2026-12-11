@@ -97,6 +97,14 @@ class WorldFrequencyCounterTest {
         var numberOfMostFrequentWordsInOutput = 3;
 
         assertEquals("{hello=3, java=2, world=1}", counters.mostFrequentWords(numberOfMostFrequentWordsInOutput).toString());
+    }
+    @Test
+        // output format and type not specified in the requirements
+    void shouldReturnMostFrequentWordsOnly() {
+        var counters = counter.counts("hello world, hello java. Hello Java");
+        var numberOfMostFrequentWordsInOutput = 2;
+
+        assertEquals("{hello=3, java=2}", counters.mostFrequentWords(numberOfMostFrequentWordsInOutput).toString());
 
     }
 
