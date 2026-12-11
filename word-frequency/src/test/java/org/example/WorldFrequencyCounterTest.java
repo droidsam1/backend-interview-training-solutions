@@ -77,4 +77,17 @@ class WorldFrequencyCounterTest {
         assertEquals(6, counters.get("ai"));
     }
 
+    @Test
+    void shouldHandleTabsAndLineBreaks(){
+        var sentence = """
+                ai  ai  ai 
+                 ai 
+                 ai 
+                 ai
+                """;
+
+        var counters = counter.counts(sentence);
+        assertEquals(6, counters.get("ai"));
+    }
+
 }
