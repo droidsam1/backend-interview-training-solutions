@@ -1,0 +1,20 @@
+package org.example;
+
+/*
+    Word frequency counter
+
+    Implement a component that receives a string of text and returns the frequency of each word
+
+    input -> Hello world hello java
+
+    expected output -> hello: 2
+                       world: 1
+                       java: 1
+ */
+
+public class Main {
+    public static void main(String[] args) {
+
+
+    }
+}
