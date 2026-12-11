@@ -18,6 +18,8 @@ public class WorldFrequencyCounter {
         this.separator = separator;
     }
 
+    //Time complexity discussion:
+    // Same case here, it is an O(N) because we are iterating the array one by one
     public WordCount counts(String input) {
         if (input == null || input.isBlank()) {
             return new WordCount();
