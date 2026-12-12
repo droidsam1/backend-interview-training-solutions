@@ -32,6 +32,7 @@ class WordFrequencyCounterTest {
     @Test
     void shouldReturnCounterForMultipleWordsMultipleTimes() {
         var counters = counter.counts("hello world hello java");
+        assertEquals(3, counters.numberOfUniqueWords());
         assertEquals(2, counters.get("hello"));
         assertEquals(1, counters.get("world"));
         assertEquals(1, counters.get("java"));
@@ -51,6 +52,7 @@ class WordFrequencyCounterTest {
         var sentence = "hello Hello HEllo HELLo HELLO hELLO heLlO hELlO";
 
         var counters = counter.counts(sentence);
+        assertEquals(1, counters.numberOfUniqueWords());
         assertEquals(8, counters.get("hello"));
     }
 
@@ -67,6 +69,7 @@ class WordFrequencyCounterTest {
         var sentence = "ai ai          ai             ai";
 
         var counters = counter.counts(sentence);
+        assertEquals(1, counters.numberOfUniqueWords());
         assertEquals(4, counters.get("ai"));
     }
 
@@ -75,6 +78,7 @@ class WordFrequencyCounterTest {
         var sentence = "ai. ai, ai; ai          ai... ai";
 
         var counters = counter.counts(sentence);
+        assertEquals(1, counters.numberOfUniqueWords());
         assertEquals(6, counters.get("ai"));
     }
 
@@ -93,9 +97,7 @@ class WordFrequencyCounterTest {
 
     @Test
     void shouldHandleTabsAsSeparators(){
-        var sentence = """
-                ai  ai          ai
-                """;
+        var sentence = "ai\tai\tai";
 
         var counters = counter.counts(sentence);
         assertEquals(3, counters.get("ai"));

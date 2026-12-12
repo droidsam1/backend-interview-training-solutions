@@ -8,7 +8,7 @@ public class WordFrequencyCounter {
     private final String separator;
 
     public WordFrequencyCounter() {
-        this("[ |\t|\n|.|,|;|:]");
+        this("[ \t\n.,;:\r\f]");
     }
 
     private WordFrequencyCounter(String separator) {
@@ -16,7 +16,7 @@ public class WordFrequencyCounter {
     }
 
     // Time complexity discussion:
-    // I think it is an O(U) where U is the number of unique words
+    // I think it is an O(L) where L is the length of the input string
     // I think it needs
     public WordCount counts(String input) {
         if (input == null || input.isBlank()) {
@@ -90,5 +90,4 @@ public class WordFrequencyCounter {
             return this.wordCount.toString();
         }
     }
-
 }
