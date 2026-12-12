@@ -63,6 +63,10 @@ public class WordFrequencyCounter {
         public TopN mostFrequentWords(int numberOfMostFrequentWordsInOutput) {
             return new TopN(wordCount, numberOfMostFrequentWordsInOutput);
         }
+
+        public int numberOfUniqueWords() {
+            return this.wordCount.size();
+        }
     }
 
     public static class TopN {

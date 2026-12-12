@@ -24,6 +24,7 @@ class WordFrequencyCounterTest {
     @Test
     void shouldReturnCounterForMultipleWords() {
         var counters = counter.counts("hello world");
+        assertEquals(2, counters.numberOfUniqueWords());
         assertEquals(1, counters.get("hello"));
         assertEquals(1, counters.get("world"));
     }
