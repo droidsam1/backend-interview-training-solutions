@@ -1,25 +1,23 @@
 package org.example;
 
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
-public class WorldFrequencyCounter {
+public class WordFrequencyCounter {
 
     private final String separator;
 
-    public WorldFrequencyCounter() {
-        this(" ");
+    public WordFrequencyCounter() {
+        this("[ |\t|\n|.|,|;|:]");
     }
 
-    private WorldFrequencyCounter(String separator) {
+    private WordFrequencyCounter(String separator) {
         this.separator = separator;
     }
 
-    //Time complexity discussion:
-    // Same case here, it is an O(N) because we are iterating the array one by one
+    // Time complexity discussion:
+    // I think it is an O(U) where U is the number of unique words
+    // I think it needs
     public WordCount counts(String input) {
         if (input == null || input.isBlank()) {
             return new WordCount();
@@ -28,16 +26,18 @@ public class WorldFrequencyCounter {
         var counters = new HashMap<String, Integer>();
 
         for (String word : words) {
-            var sanitizedWord = sanitize(word);
-            var wordCount = counters.getOrDefault(sanitizedWord, 0) + 1;
-            counters.put(sanitizedWord, wordCount);
+            if (!word.strip().isBlank()) {
+                var sanitizedWord = sanitize(word);
+                var wordCount = counters.getOrDefault(sanitizedWord, 0) + 1;
+                counters.put(sanitizedWord, wordCount);
+            }
         }
 
         return new WordCount(counters);
     }
 
     private String sanitize(String input) {
-        return input.toLowerCase().strip().replaceAll("[^a-zA-Z]", "");
+        return input.toLowerCase(Locale.ROOT).strip();
     }
 
     public class WordCount {
@@ -60,24 +60,24 @@ public class WorldFrequencyCounter {
             return this.wordCount.isEmpty();
         }
 
-        public MostFrequent mostFrequentWords(int numberOfMostFrequentWordsInOutput) {
-            return new MostFrequent(wordCount, numberOfMostFrequentWordsInOutput);
+        public TopN mostFrequentWords(int numberOfMostFrequentWordsInOutput) {
+            return new TopN(wordCount, numberOfMostFrequentWordsInOutput);
         }
     }
 
-    public static class MostFrequent {
+    public static class TopN {
         private final Map<String, Integer> wordCount;
 
-        public MostFrequent(Map<String, Integer> wordCount, int numberOfMostFrequentWordsInOutput) {
-            if (numberOfMostFrequentWordsInOutput < 0) {
+        public TopN(Map<String, Integer> wordCount, int n) {
+            if (n < 0) {
                 this.wordCount = new HashMap<>();
             } else {
                 // I have to check StackOverflow to review how to convert a stream of entrysets back to a map
                 // I have copied this expression: (Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new)
 
-                //Time complexity discussion:
-                // I think this method is O(N) because we are sorting a map in reverse order, then mapign each entry back to a linked hash map that preserves insert order. Stream sort implementation may be more efficient 0(log N) but mappign back I think is 0(N)
-                this.wordCount = wordCount.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(numberOfMostFrequentWordsInOutput).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new));
+                // Time complexity discussion:
+                // I think this method is O(U) being U the number of unique words because we are sorting a map in reverse order, then mapping each entry back to a linked hash map that preserves insert order. Stream sort implementation may be more efficient 0(log N) but mapping back I think is 0(N)
+                this.wordCount = wordCount.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(n).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (x, y) -> y, LinkedHashMap::new));
             }
         }
 

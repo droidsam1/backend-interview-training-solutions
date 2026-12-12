@@ -5,9 +5,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class WorldFrequencyCounterTest {
+class WordFrequencyCounterTest {
 
-    final WorldFrequencyCounter counter = new WorldFrequencyCounter();
+    final WordFrequencyCounter counter = new WordFrequencyCounter();
 
 
     @Test
@@ -81,13 +81,35 @@ class WorldFrequencyCounterTest {
     void shouldHandleTabsAndLineBreaks() {
         var sentence = """
                 ai  ai  ai
-                 ai 
-                 ai 
-                 ai
+                ai ai
+                ai
+                ai
                 """;
 
         var counters = counter.counts(sentence);
-        assertEquals(6, counters.get("ai"));
+        assertEquals(7, counters.get("ai"));
+    }
+
+    @Test
+    void shouldHandleTabsAsSeparators(){
+        var sentence = """
+                ai  ai          ai
+                """;
+
+        var counters = counter.counts(sentence);
+        assertEquals(3, counters.get("ai"));
+    }
+
+    @Test
+    void shouldHandleBreakLinesAsSeparators(){
+        var sentence = """
+                ai
+                ai
+                ai
+                """;
+
+        var counters = counter.counts(sentence);
+        assertEquals(3, counters.get("ai"));
     }
 
     @Test
