@@ -1,6 +1,9 @@
 package org.example;
 
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.Executors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -60,16 +63,22 @@ class BankAccountTest {
         assertEquals(new Money(1500), john.balance());
     }
 
-    @Test
-    void shouldTransferAmountBePositive() {
-        var john = new BankAccount(new Money(100));
-        var jane = new BankAccount(new Money(100));
+    @RepeatedTest(100)
+    void shouldTransferBeTransactional() {
+        var john = new BankAccount(new Money(1000));
+        var jane = new BankAccount(new Money(1000));
 
 
-        assertThrows(IllegalArgumentException.class, () -> jane.transfer(-50, john));
+        try (var executor = Executors.newCachedThreadPool()) {
+            for (int i = 0; i < 500; i++) {
+                executor.submit(() -> jane.transfer(1, john));
+                executor.submit(() -> john.transfer(1, jane));
+            }
+        }
+        Thread.yield();
 
-        assertEquals(new Money(100), jane.balance());
-        assertEquals(new Money(100), john.balance());
+        assertEquals(new Money(1000), jane.balance());
+        assertEquals(new Money(1000), john.balance());
     }
 
 }
