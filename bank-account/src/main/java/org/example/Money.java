@@ -1,17 +1,22 @@
 package org.example;
 
-public record Money(Integer cents) {
-    private static final Integer ZERO = 0;
+import java.math.BigInteger;
+
+public record Money(BigInteger cents) {
+
+    public Money(int cents) {
+        this(BigInteger.valueOf(cents));
+    }
 
     public boolean isNegative() {
-        return cents < ZERO;
+        return BigInteger.ZERO.compareTo(cents) > 0;
     }
 
     public Money subtract(int amount) {
-        return new Money(Integer.sum(cents, -amount));
+        return new Money(cents.subtract(BigInteger.valueOf(amount)));
     }
 
     public Money sum(int amount) {
-        return new Money(Integer.sum(cents, amount));
+        return new Money(cents.add(BigInteger.valueOf(amount)));
     }
 }
