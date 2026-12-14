@@ -15,7 +15,7 @@ public class BankAccount {
     private final Lock lock = new ReentrantLock();
 
     public BankAccount(Money balance) {
-        validatePositive(balance);
+        validateGreaterThanZero(balance);
         this.balance = balance;
     }
 
@@ -77,6 +77,12 @@ public class BankAccount {
         } finally {
             locks.getLast().lock.unlock();
             locks.getFirst().lock.unlock();
+        }
+    }
+
+    private static void validateGreaterThanZero(Money amount) {
+        if (amount.isNegative() || amount.isZero()) {
+            throw new IllegalArgumentException("Amount should be positive");
         }
     }
 

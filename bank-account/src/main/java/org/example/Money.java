@@ -19,4 +19,8 @@ public record Money(BigInteger cents) {
     public Money sum(int amount) {
         return new Money(cents.add(BigInteger.valueOf(amount)));
     }
+
+    public boolean isZero() {
+        return BigInteger.ZERO.compareTo(cents) == 0;
+    }
 }
