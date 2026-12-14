@@ -3,7 +3,9 @@ package org.example;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
-import java.util.concurrent.Executors;
+import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -68,14 +70,12 @@ class BankAccountTest {
         var john = new BankAccount(new Money(1000));
         var jane = new BankAccount(new Money(1000));
 
-
-        try (var executor = Executors.newCachedThreadPool()) {
-            for (int i = 0; i < 500; i++) {
-                executor.submit(() -> jane.transfer(1, john));
-                executor.submit(() -> john.transfer(1, jane));
-            }
+        var submittedTasks = new ArrayList<>();
+        for (int i = 0; i < 500; i++) {
+            submittedTasks.add(CompletableFuture.runAsync((() -> jane.transfer(1, john))));
+            submittedTasks.add(CompletableFuture.runAsync((() -> john.transfer(1, jane))));
         }
-        Thread.yield();
+        assertDoesNotThrow(() -> CompletableFuture.allOf(submittedTasks.toArray(CompletableFuture[]::new)).get(3, TimeUnit.SECONDS));
 
         assertEquals(new Money(1000), jane.balance());
         assertEquals(new Money(1000), john.balance());

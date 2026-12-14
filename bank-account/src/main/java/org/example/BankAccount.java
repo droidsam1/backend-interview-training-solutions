@@ -1,11 +1,14 @@
 package org.example;
 
 import java.util.Comparator;
+import java.util.UUID;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Stream;
 
 public class BankAccount {
+
+    private final UUID id = UUID.randomUUID();
 
     private Money balance;
 
@@ -18,49 +21,63 @@ public class BankAccount {
 
     public BankAccount withDraw(int amount) {
         lock.lock();
-        validatePositive(amount);
-        var result = balance.subtract(amount);
-        if (result.isNegative()) {
-            throw new IllegalArgumentException("Overdraft is not allowed");
+        try {
+            validatePositive(amount);
+            var result = balance.subtract(amount);
+            if (result.isNegative()) {
+                throw new IllegalArgumentException("Overdraft is not allowed");
+            }
+            this.balance = result;
+            return this;
+        } finally {
+            lock.unlock();
         }
-        this.balance = result;
-        lock.unlock();
-        return this;
     }
 
     public BankAccount deposit(int amount) {
         lock.lock();
-        validatePositive(amount);
-        this.balance = this.balance.sum(amount);
-        lock.unlock();
-        return this;
+        try {
+            validatePositive(amount);
+            this.balance = this.balance.sum(amount);
+            return this;
+        } finally {
+            lock.unlock();
+        }
     }
 
 
     public Money balance() {
-        return new Money(balance.cents());
+        lock.lock();
+        try {
+            return new Money(balance.cents());
+        } finally {
+            lock.unlock();
+        }
     }
 
-    public void transfer(int amount, BankAccount destinatary) {
+    public void transfer(int amount, BankAccount recipient) {
 
-        var locks = Stream.of(this.lock, destinatary.lock).sorted(Comparator.comparingInt(Object::hashCode)).toList();
+        var locks = Stream.of(this, recipient).sorted(Comparator.comparing(o -> o.id)).toList();
+        locks.getFirst().lock.lock();
+        locks.getLast().lock.lock();
+        var recipientOriginalBalance = recipient.balance;
+        var senderOriginalBalance = this.balance;
+
         try {
-            locks.getFirst().lock();
-            locks.getLast().lock();
             validatePositive(amount);
             validateEnoughFunds(amount);
-            destinatary.deposit(amount);
-            this.withDraw(amount);
 
+            recipient.deposit(amount);
+            this.withDraw(amount);
         } catch (Exception exception) {
             //log the exception
-            //leave intact each account by reverting any executed operation, we should implement a ledger to keep track of operations
+            this.balance = senderOriginalBalance;
+            recipient.balance = recipientOriginalBalance;
             throw exception;
         } finally {
-            locks.getLast().unlock();
-            locks.getFirst().unlock();
+            locks.getLast().lock.unlock();
+            locks.getFirst().lock.unlock();
         }
-
     }
 
     private static void validatePositive(int amount) {
