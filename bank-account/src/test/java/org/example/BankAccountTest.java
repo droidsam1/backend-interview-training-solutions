@@ -54,6 +54,18 @@ class BankAccountTest {
         assertThrows(IllegalArgumentException.class, () -> account.deposit(-100));
     }
 
+
+    @Test
+    void shouldDepositTransferAndWithdrawBeGreaterThanZero() {
+        var openingBalance = new Money(1000);
+        var account = new BankAccount(openingBalance);
+        assertThrows(IllegalArgumentException.class, () -> account.deposit(0));
+        assertThrows(IllegalArgumentException.class, () -> account.withDraw(0));
+        assertThrows(IllegalArgumentException.class, () -> account.transfer(0, new BankAccount(new Money(0))));
+
+    }
+
+
     @Test
     void shouldTransfer() {
         var john = new BankAccount(new Money(1000));

@@ -15,14 +15,14 @@ public class BankAccount {
     private final Lock lock = new ReentrantLock();
 
     public BankAccount(Money balance) {
-        validateGreaterThanZero(balance);
+        validatePositive(balance);
         this.balance = balance;
     }
 
     public BankAccount withDraw(int amount) {
         lock.lock();
         try {
-            validatePositive(new Money(amount));
+            validateGreaterThanZero(new Money(amount));
             var result = balance.subtract(amount);
             if (result.isNegative()) {
                 throw new IllegalArgumentException("Overdraft is not allowed");
@@ -37,7 +37,7 @@ public class BankAccount {
     public BankAccount deposit(int amount) {
         lock.lock();
         try {
-            validatePositive(new Money(amount));
+            validateGreaterThanZero(new Money(amount));
             this.balance = this.balance.sum(amount);
             return this;
         } finally {
@@ -64,7 +64,7 @@ public class BankAccount {
         var senderOriginalBalance = this.balance;
 
         try {
-            validatePositive(new Money(amount));
+            validateGreaterThanZero(new Money(amount));
             validateEnoughFunds(amount);
 
             recipient.deposit(amount);
