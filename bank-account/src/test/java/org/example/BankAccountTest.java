@@ -54,7 +54,6 @@ class BankAccountTest {
         assertThrows(IllegalArgumentException.class, () -> account.deposit(-100));
     }
 
-
     @Test
     void shouldDepositTransferAndWithdrawBeGreaterThanZero() {
         var openingBalance = new Money(1000);
@@ -64,7 +63,6 @@ class BankAccountTest {
         assertThrows(IllegalArgumentException.class, () -> account.transfer(0, new BankAccount(new Money(0))));
 
     }
-
 
     @Test
     void shouldTransfer() {
@@ -92,5 +90,36 @@ class BankAccountTest {
         assertEquals(new Money(1000), jane.balance());
         assertEquals(new Money(1000), john.balance());
     }
+
+
+    @Test
+    void shouldFailedTransactionLeaveIntactTheBalance() {
+        var openingBalance = new Money(1000);
+        var account = new BankAccount(openingBalance);
+
+        var submittedTasks = new ArrayList<>();
+        submittedTasks.add(CompletableFuture.runAsync((() -> account.withDraw(100, () -> {
+            throw new RuntimeException();
+        }))));
+        submittedTasks.add(CompletableFuture.runAsync((() -> account.deposit(500, () -> {
+            throw new RuntimeException();
+        }))));
+
+
+        assertEquals(openingBalance, account.balance());
+    }
+
+    @Test
+    void shouldNotEnoughFundsTransferLeaveIntactBothAccounts() {
+        var john = new BankAccount(new Money(100));
+        var jane = new BankAccount(new Money(100));
+
+        var submittedTasks = new ArrayList<>();
+        submittedTasks.add(CompletableFuture.runAsync((() -> john.transfer(1000, jane))));
+        submittedTasks.add(CompletableFuture.runAsync((() -> john.transfer(101, jane))));
+
+        assertEquals(john.balance(), jane.balance());
+    }
+
 
 }
