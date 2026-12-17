@@ -91,35 +91,34 @@ class BankAccountTest {
         assertEquals(new Money(1000), john.balance());
     }
 
-
     @Test
-    void shouldFailedTransactionLeaveIntactTheBalance() {
-        var openingBalance = new Money(1000);
+    void shouldFailedTransactionLeaveIntactTheBalanceAnReleaseLock() {
+        var openingBalance = new Money(100);
         var account = new BankAccount(openingBalance);
 
-        var submittedTasks = new ArrayList<>();
-        submittedTasks.add(CompletableFuture.runAsync((() -> account.withDraw(100, () -> {
-            throw new RuntimeException();
-        }))));
-        submittedTasks.add(CompletableFuture.runAsync((() -> account.deposit(500, () -> {
-            throw new RuntimeException();
-        }))));
+        assertThrows(IllegalArgumentException.class, () -> account.withDraw(101));
+        assertDoesNotThrow(() -> CompletableFuture.runAsync((() -> account.deposit(500))).get(3, TimeUnit.SECONDS));
 
-
-        assertEquals(openingBalance, account.balance());
+        assertEquals(new Money(600), account.balance());
     }
 
     @Test
     void shouldNotEnoughFundsTransferLeaveIntactBothAccounts() {
-        var john = new BankAccount(new Money(100));
-        var jane = new BankAccount(new Money(100));
+        var originalAmount = new Money(100);
+        var john = new BankAccount(originalAmount);
+        var jane = new BankAccount(originalAmount);
 
-        var submittedTasks = new ArrayList<>();
-        submittedTasks.add(CompletableFuture.runAsync((() -> john.transfer(1000, jane))));
-        submittedTasks.add(CompletableFuture.runAsync((() -> john.transfer(101, jane))));
+        assertThrows(IllegalArgumentException.class, () -> john.transfer(1000, jane));
+        assertThrows(IllegalArgumentException.class, () -> john.transfer(101, jane));
 
+        assertEquals(john.balance(), originalAmount);
+        assertEquals(jane.balance(), originalAmount);
         assertEquals(john.balance(), jane.balance());
-    }
 
+        assertDoesNotThrow(() -> CompletableFuture.runAsync((() -> john.transfer(5, jane))).get(3, TimeUnit.SECONDS));
+
+        assertEquals(john.balance(), new Money(95));
+        assertEquals(jane.balance(), new Money(105));
+    }
 
 }

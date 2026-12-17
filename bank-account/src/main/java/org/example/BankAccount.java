@@ -20,12 +20,6 @@ public class BankAccount {
     }
 
     public BankAccount withDraw(int amount) {
-        return this.withDraw(amount, () -> {
-        });
-    }
-
-
-    public BankAccount withDraw(int amount, Runnable runnable) {
         lock.lock();
         var originalBalance = this.balance();
         try {
@@ -35,7 +29,6 @@ public class BankAccount {
                 throw new IllegalArgumentException("Overdraft is not allowed");
             }
             this.balance = result;
-            runnable.run();
         } catch (Exception ex) {
             //log exception
             this.balance = originalBalance;
@@ -48,17 +41,11 @@ public class BankAccount {
 
 
     public BankAccount deposit(int amount) {
-        return this.deposit(amount, () -> {
-        });
-    }
-
-    BankAccount deposit(int amount, Runnable runnable) {
         lock.lock();
         var originalBalance = this.balance();
         try {
             validateGreaterThanZero(new Money(amount));
             this.balance = this.balance.sum(amount);
-            runnable.run();
         } catch (Exception ex) {
             //log exception
             this.balance = originalBalance;
