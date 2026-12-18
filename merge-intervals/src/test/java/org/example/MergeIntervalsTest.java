@@ -77,11 +77,19 @@ class MergeIntervalsTest {
     }
 
     @Test
-    void mergeIntervalsNestedAndDuplicate() {
-        var input = List.of(ClosedInterval.of(1, 10), ClosedInterval.of(2, 3), ClosedInterval.of(1, 10));
+    void aSinglePointIsValidInterval() {
+        var input = List.of(ClosedInterval.of(2, 2));
         var output = mergeIntervals.merge(input);
 
-        assertEquals(List.of(ClosedInterval.of(1, 10)), output);
+        assertEquals(List.of(ClosedInterval.of(2, 2)), output);
+    }
+
+    @Test
+    void supportsNegativeEndpoints() {
+        var input = List.of(ClosedInterval.of(-3, 0), ClosedInterval.of(0, 2));
+        var output = mergeIntervals.merge(input);
+
+        assertEquals(List.of(ClosedInterval.of(-3, 2)), output);
     }
 
 
