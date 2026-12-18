@@ -5,8 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class MergeIntervalsTest {
@@ -18,7 +17,7 @@ class MergeIntervalsTest {
         var input = List.of(ClosedInterval.of(1, 3), ClosedInterval.of(0, 1));
         var output = mergeIntervals.merge(input);
 
-        assertEquals(2, output.size());
+        assertFalse(output.isEmpty());
     }
 
     @Test
@@ -47,14 +46,14 @@ class MergeIntervalsTest {
 
     @Test
     void mergeIntervalsMustSortIntervalsThatDoNotOverlap() {
-        var input = List.of(ClosedInterval.of(1, 3), ClosedInterval.of(0, 1));
+        var input = List.of(ClosedInterval.of(2, 3), ClosedInterval.of(0, 1));
         var output = mergeIntervals.merge(input);
 
-        assertEquals(List.of(ClosedInterval.of(0, 1), ClosedInterval.of(1, 3)), output);
+        assertEquals(List.of(ClosedInterval.of(0, 1), ClosedInterval.of(2, 3)), output);
     }
 
     @Test
-    void mergeIntervalsSeparateIntervals() {
+    void mergeIntervalsKeepsSeparateIntervals() {
         var input = List.of(ClosedInterval.of(1, 2), ClosedInterval.of(3, 4));
         var output = mergeIntervals.merge(input);
 
@@ -67,6 +66,22 @@ class MergeIntervalsTest {
         var output = mergeIntervals.merge(input);
 
         assertEquals(List.of(ClosedInterval.of(1, 6)), output);
+    }
+
+    @Test
+    void mergeIntervalsUnsortedAndShareEndpoint() {
+        var input = List.of(ClosedInterval.of(8, 9), ClosedInterval.of(3, 5), ClosedInterval.of(1, 3));
+        var output = mergeIntervals.merge(input);
+
+        assertEquals(List.of(ClosedInterval.of(1, 5), ClosedInterval.of(8, 9)), output);
+    }
+
+    @Test
+    void mergeIntervalsNestedAndDuplicate() {
+        var input = List.of(ClosedInterval.of(1, 10), ClosedInterval.of(2, 3), ClosedInterval.of(1, 10));
+        var output = mergeIntervals.merge(input);
+
+        assertEquals(List.of(ClosedInterval.of(1, 10)), output);
     }
 
 

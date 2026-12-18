@@ -6,29 +6,32 @@ import java.util.List;
 public class MergeIntervals {
 
     public List<ClosedInterval> merge(List<ClosedInterval> input) {
-        List<ClosedInterval> sortedInput = input.stream().sorted(ClosedInterval::compare).toList();
+        List<ClosedInterval> sortedInput = input.stream().sorted(ClosedInterval::compare).distinct().toList();
+
+        if (sortedInput.size() < 2) {
+            return sortedInput;
+        }
 
         return mergeOverlapping(sortedInput);
     }
 
     private List<ClosedInterval> mergeOverlapping(List<ClosedInterval> sortedInput) {
-
+        var workingArea = new ArrayList<ClosedInterval>();
         var mergedIntervals = new ArrayList<ClosedInterval>();
 
-        for (int i = 0; i < sortedInput.size() - 1; i += 2) {
-            var o1 = sortedInput.get(0);
-            var o2 = sortedInput.get(1);
+        var workingInterval = sortedInput.getFirst();
+        for (int i = 0; i < sortedInput.size() - 1; i += 1) {
+            var nextInterval = sortedInput.get(i + 1);
 
-            if (o1.end() > o2.start()) {
-                var joined = new ClosedInterval(o1.start(), o2.end());
-                mergedIntervals.add(joined);
+            if (workingInterval.end() >= nextInterval.start()) {
+                workingInterval = new ClosedInterval(workingInterval.start(), Math.max(nextInterval.end(), workingInterval.end()));
 
             } else {
-                mergedIntervals.add(o1);
-                mergedIntervals.add(o2);
+                mergedIntervals.add(workingInterval);
+                workingInterval = nextInterval;
             }
-
         }
+        mergedIntervals.add(workingInterval);
 
         return mergedIntervals;
     }
