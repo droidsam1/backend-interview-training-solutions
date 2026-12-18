@@ -2,7 +2,7 @@
 
 **Timebox:** 30 min. **Run:** `bash run.sh merge-intervals` / `./run.ps1 merge-intervals`.
 
-Candidate brief
+## Candidate brief
 Implement a function that receives a list of closed intervals and merges intervals that overlap or share an endpoint. Return their union as a list of nonoverlapping intervals in ascending order by start.
 
 A closed interval `[start, end]` includes both endpoints. For example, `[1, 3]` and `[3, 5]` share the endpoint 3 and must merge into `[1, 5]`. In contrast, `[1, 2]` and `[3, 4]` remain separate: integer adjacency alone does not count as touching.
