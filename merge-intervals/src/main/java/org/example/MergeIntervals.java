@@ -6,7 +6,7 @@ import java.util.List;
 public class MergeIntervals {
 
     public List<ClosedInterval> merge(List<ClosedInterval> input) {
-        List<ClosedInterval> sortedInput = input.stream().sorted(ClosedInterval::compare).distinct().toList();
+        final List<ClosedInterval> sortedInput = input.stream().sorted(ClosedInterval::compare).toList();
 
         if (sortedInput.size() < 2) {
             return sortedInput;
@@ -16,7 +16,6 @@ public class MergeIntervals {
     }
 
     private List<ClosedInterval> mergeOverlapping(List<ClosedInterval> sortedInput) {
-        var workingArea = new ArrayList<ClosedInterval>();
         var mergedIntervals = new ArrayList<ClosedInterval>();
 
         var workingInterval = sortedInput.getFirst();

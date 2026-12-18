@@ -5,7 +5,8 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 class MergeIntervalsTest {
@@ -14,10 +15,10 @@ class MergeIntervalsTest {
 
     @Test
     void inputListCanContainUnsortedIntervals() {
-        var input = List.of(ClosedInterval.of(1, 3), ClosedInterval.of(0, 1));
+        var input = List.of(ClosedInterval.of(2, 3), ClosedInterval.of(0, 1));
         var output = mergeIntervals.merge(input);
 
-        assertFalse(output.isEmpty());
+        assertTrue(output.containsAll(List.of(ClosedInterval.of(2, 3), ClosedInterval.of(0, 1))));
     }
 
     @Test
@@ -25,11 +26,11 @@ class MergeIntervalsTest {
         var input = List.of(ClosedInterval.of(1, 3), ClosedInterval.of(1, 3));
         var output = mergeIntervals.merge(input);
 
-        assertEquals(1, output.size());
+        assertEquals(List.of(ClosedInterval.of(1, 3)), output);
     }
 
     @Test
-    void emptyInputReturnsEmptyLIst() {
+    void emptyInputReturnsEmptyList() {
         var input = new ArrayList<ClosedInterval>();
         var output = mergeIntervals.merge(input);
         assertTrue(output.isEmpty());
@@ -90,6 +91,15 @@ class MergeIntervalsTest {
         var output = mergeIntervals.merge(input);
 
         assertEquals(List.of(ClosedInterval.of(-3, 2)), output);
+    }
+
+    @Test
+    void mergeIntervalsUnsortedAndMultipleShareEndpoint() {
+        //[[1,4], [3,6], [5,8], [12,14]]
+        var input = List.of(ClosedInterval.of(12, 14), ClosedInterval.of(1, 4), ClosedInterval.of(3, 6), ClosedInterval.of(5, 8), ClosedInterval.of(14, 18));
+        var output = mergeIntervals.merge(input);
+
+        assertEquals(List.of(ClosedInterval.of(1, 8), ClosedInterval.of(12, 18)), output);
     }
 
 
