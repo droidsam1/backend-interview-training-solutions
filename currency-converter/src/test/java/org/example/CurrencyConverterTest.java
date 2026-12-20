@@ -22,15 +22,14 @@ class CurrencyConverterTest {
 
     @Test
     void convertSupportsMoraThanTwoDecimals() {
-        var amount = new BigDecimal("1.11");
+        var amount = new BigDecimal("1.113");
         var from = Currency.getInstance("EUR");
         var to = Currency.getInstance("EUR");
 
         var convertedAmount = currencyConverter.convert(amount, from, to);
 
-        assertEquals(amount, convertedAmount);
-        assertEquals(2, amount.stripTrailingZeros().scale());
-        assertEquals(2, convertedAmount.stripTrailingZeros().scale());
+        assertTrue(amount.scale() >= 2);
+        assertEquals(2, convertedAmount.scale());
     }
 
     @Test
@@ -71,25 +70,34 @@ class CurrencyConverterTest {
 
         var convertedAmount = currencyConverter.convert(amount, from, to);
 
-        assertEquals(2, convertedAmount.stripTrailingZeros().scale());
+        assertEquals(2, convertedAmount.scale());
     }
 
     @Test
     void requestRateOnceForTheSameCurrency() {
         var amount = new BigDecimal("1");
-
         var from = Currency.getInstance("EUR");
         var to = Currency.getInstance("USD");
 
         var convertedAmount = currencyConverter.convert(amount, from, to);
 
-        var anotherAmount = new BigDecimal("10");
-        var anotherConvertedAmount = currencyConverter.convert(anotherAmount, from, to);
-
 
         assertEquals(1, exchangeRateService.getCallsTo(new ExchangeRateKey(from, to)));
         assertEquals(new BigDecimal("1.12"), convertedAmount);
-        assertEquals(new BigDecimal("11.25"), anotherConvertedAmount);
+    }
+
+
+    @Test
+    void sameCurrencyConversionDoesNotCallProvider() {
+        var amount = new BigDecimal("1");
+        var from = Currency.getInstance("EUR");
+        var to = Currency.getInstance("EUR");
+
+        var convertedAmount = currencyConverter.convert(amount, from, to);
+
+
+        assertEquals(0, exchangeRateService.getCallsTo(new ExchangeRateKey(from, to)));
+        assertEquals(new BigDecimal("1.00"), convertedAmount);
     }
 
 

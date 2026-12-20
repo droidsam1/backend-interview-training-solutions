@@ -19,10 +19,6 @@ public class ExchangeRateMock implements ExchangeRate {
 
     @Override
     public BigDecimal getRate(Currency from, Currency to) {
-        if (from.equals(to)) {
-            return BigDecimal.ONE;
-        }
-
         var key = new ExchangeRateKey(from, to);
         var rate = currencyExchangeRates.get(key);
         if (rate == null) {
