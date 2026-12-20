@@ -18,25 +18,23 @@ public class MergeIntervals {
     }
 
     private List<ClosedInterval> mergeOverlapping(List<ClosedInterval> sortedInput) {
-        // Time Complexity: 0(N)
-        // Space O(K) -> where K is the number of output intervals whereas K<=N (+ O(1) created as working interval for the loop)
-        var mergedIntervals = new ArrayList<ClosedInterval>();
+        List<ClosedInterval> results = new ArrayList<>();
+
 
         var workingInterval = sortedInput.getFirst();
-        for (int i = 0; i < sortedInput.size() - 1; i += 1) {
-            var nextInterval = sortedInput.get(i + 1);
-
-            if (workingInterval.end() >= nextInterval.start()) {
-                workingInterval = new ClosedInterval(workingInterval.start(), Math.max(nextInterval.end(), workingInterval.end()));
-
+        for (int i = 1; i < sortedInput.size(); i++) {
+            var currentInterval = sortedInput.get(i);
+            if (workingInterval.end() >= currentInterval.start()) {
+                workingInterval = new ClosedInterval(workingInterval.start(), Math.max(workingInterval.end(), currentInterval.end()));
             } else {
-                mergedIntervals.add(workingInterval);
-                workingInterval = nextInterval;
+                results.add(workingInterval);
+                workingInterval = currentInterval;
             }
         }
-        mergedIntervals.add(workingInterval);
+        results.add(workingInterval);
 
-        return mergedIntervals;
+        return results;
     }
+
 
 }
