@@ -21,7 +21,7 @@ class CurrencyConverterTest {
     }
 
     @Test
-    void convertSupportsMoraThanTwoDecimals() {
+    void convertSupportsMoreThanTwoDecimals() {
         var amount = new BigDecimal("1.113");
         var from = Currency.getInstance("EUR");
         var to = Currency.getInstance("EUR");
@@ -46,9 +46,10 @@ class CurrencyConverterTest {
     void rejectNegativeAMounts() {
         var amount = new BigDecimal("-1");
         var from = Currency.getInstance("EUR");
-        var to = Currency.getInstance("USD");
+        var to = Currency.getInstance("EUR");
 
         assertThrows(IllegalArgumentException.class, () -> currencyConverter.convert(amount, from, to));
+        assertThrows(IllegalArgumentException.class, () -> currencyConverter.convert(amount, from, Currency.getInstance("USD")));
     }
 
     @Test
@@ -81,7 +82,6 @@ class CurrencyConverterTest {
 
         var convertedAmount = currencyConverter.convert(amount, from, to);
 
-
         assertEquals(1, exchangeRateService.getCallsTo(new ExchangeRateKey(from, to)));
         assertEquals(new BigDecimal("1.12"), convertedAmount);
     }
@@ -95,9 +95,19 @@ class CurrencyConverterTest {
 
         var convertedAmount = currencyConverter.convert(amount, from, to);
 
-
         assertEquals(0, exchangeRateService.getCallsTo(new ExchangeRateKey(from, to)));
         assertEquals(new BigDecimal("1.00"), convertedAmount);
+    }
+
+    @Test
+    void aProviderExceptionIsPropagated() {
+        var amount = new BigDecimal("1");
+        var from = Currency.getInstance("EUR");
+        var to = Currency.getInstance("JPY");
+
+        assertThrows(UnsupportedOperationException.class, () -> currencyConverter.convert(amount, from, to));
+
+        assertEquals(0, exchangeRateService.getCallsTo(new ExchangeRateKey(from, to)));
     }
 
 
